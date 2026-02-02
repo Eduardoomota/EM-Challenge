@@ -1,19 +1,22 @@
-import { defineConfig } from '@rsbuild/core';
-import { pluginReact } from '@rsbuild/plugin-react';
-import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
-import { withZephyr } from 'zephyr-rsbuild-plugin';
+import { defineConfig } from "@rsbuild/core";
+import { pluginReact } from "@rsbuild/plugin-react";
+import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
+import { withZephyr } from "zephyr-rsbuild-plugin";
+
+const isProd = process.env.NODE_ENV === "production";
 
 export default defineConfig({
   plugins: [
     pluginReact(),
     pluginModuleFederation({
-      name: 'federation_consumer',
+      name: "federation_consumer",
       remotes: {
-        federation_provider: 'federation_provider@http://localhost:3000/mf-manifest.json',
+        federation_provider:
+          "federation_provider@http://localhost:3000/mf-manifest.json",
       },
-      shared: ['react', 'react-dom'],
+      shared: ["react", "react-dom"],
     }),
-    withZephyr(),
+    ...(isProd ? [withZephyr()] : []),
   ],
   server: {
     port: 2000,

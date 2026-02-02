@@ -16,6 +16,35 @@ pnpm add -D zephyr-rsbuild-plugin
 
 The `zephyr-rsbuild-plugin` was added to the `rsbuild.config.ts` file in each application (provider and consumer).
 
+**Important Note**: In the consumer, `withZephyr()` is configured conditionally to only run in production builds. This prevents Zephyr from overriding the local development URLs, allowing the consumer to fetch from `http://localhost:3000` during development:
+
+```typescript
+plugins: [
+  // ... other plugins
+  ...(isProd ? [withZephyr()] : []),
+];
+```
+
+This approach ensures:
+
+- **Development**: Consumer connects to local provider at `localhost:3000`
+- **Production/Build**: Zephyr Cloud manages deployments and URLs automatically
+
+**CORS Configuration**: The provider has CORS headers configured to allow cross-origin requests during development:
+
+```typescript
+server: {
+  port: 3000,
+  headers: {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "*",
+  },
+}
+```
+
+This is necessary for Module Federation to work properly when the consumer (port 2000) fetches the manifest and components from the provider (port 3000).
+
 ### 3. Authentication
 
 On the first build execution, Zephyr requests authentication via browser. After login, credentials are stored locally.
